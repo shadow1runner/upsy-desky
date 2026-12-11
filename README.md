@@ -82,25 +82,14 @@ Any standing desk that uses RJ45 to connect to the keypad is likely compatible, 
 
 * As usual: DON'T try getting it running on Windows, just get a Linux somewhere (e.g., a Raspberry) and you are good to go via running [setup.sh](tools/setup.sh)
 * useful commands, after `cd firmware`:
-  * `esphome run jarvis_withsecrets.yaml` compiles and flashes the firmware to the board; note that you shortly need to press its `BOOT` button such that the flashing can happen
-    > Note: this requires `firmware/secrets.yaml` (not committed to remote), it should look as follows:
-
-      ```yaml
-      wifi_ssid: TODO1
-      wifi_password: TODO2
-
-      web_user: TODO3
-      web_password: TODO4
-
-      ota_password: TODO5
-      ```
+  * our desk's config, `fully-jarvis.yaml`, with its secrets, lives in [shadow1runner/infrastructure.wolf.tirol](https://github.com/shadow1runner/infrastructure.wolf.tirol) (`esphome/`, `docs/ESPHome.md`); it pulls `firmware/stock.yaml` from here as a package, pinned to a commit of `master`, so changes here reach the desk once that pin moves (Renovate). Build and flash it from there; press the board's `BOOT` button briefly when a USB upload starts
   * `esphome run debug.yaml` in case you need more information
   * `esphome logs debug.yaml` for connecting to `LOGGER` (UART0)
 
 ### Connect to upsy-desky the very first time?
 
 * `fully-jarvis` is configured to auto-reconnect to known WiFi networks; in case this fails, it goes into AP mode and spawns a network named `fully-jarvis`
-* connect to said WiFi, using the initial password `Einstieg00`
+* connect to said WiFi, using the fallback hotspot password (`wifi_ap_password` in infrastructure.wolf.tirol's `esphome/secrets.yaml`)
 * once there, it asks you to join a "real" WiFi, simply select one from the list and enter the password
 * `fully-jarvis` will reboot and (try to) connect to known WiFi networks
 
@@ -121,7 +110,7 @@ Any standing desk that uses RJ45 to connect to the keypad is likely compatible, 
     * download the release binaries, the `firmware.bin` is the file you need
     * navigate to your upsy-desky via a browser and upload said binaries which will perform an OTA upgrade
   * On your local development environment:
-    * run `esphome run jarvis_withsecrets.yaml`, which compiles and flashes the firmware to the board; note that you shortly need to press its `BOOT` button such that the flashing can happen
+    * in infrastructure.wolf.tirol, after the pin of this repository in `esphome/fully-jarvis.yaml` has moved: `uv run --locked esphome run fully-jarvis.yaml` in `esphome/` (see its `docs/ESPHome.md`)
 
 ## Upstream
 
