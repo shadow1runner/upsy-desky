@@ -102,15 +102,11 @@ Any standing desk that uses RJ45 to connect to the keypad is likely compatible, 
 
 ### Perform an upgrade? (e.g., after incorporating upstream changes)
 
-* Rebase and push changes to `origin`
-  > Note: `pip install --upgrade esphome` might be worthwhile in case you haven't fiddled with esphome for a while
-* now either:
-  * On gitHub:
-    * [start a new release](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) which will cause the CI pipeline to create a new firmware
-    * download the release binaries, the `firmware.bin` is the file you need
-    * navigate to your upsy-desky via a browser and upload said binaries which will perform an OTA upgrade
-  * On your local development environment:
-    * in infrastructure.wolf.tirol, after the pin of this repository in `esphome/fully-jarvis.yaml` has moved: `uv run --locked esphome run fully-jarvis.yaml` in `esphome/` (see its `docs/ESPHome.md`)
+* Bring in upstream: `git fetch upstream && git merge upstream/master` on `master` (merge, don't rebase: the fork's history has merges of upstream), push to `origin`
+* The desk's firmware is built in [shadow1runner/infrastructure.wolf.tirol](https://github.com/shadow1runner/infrastructure.wolf.tirol): `esphome/fully-jarvis.yaml` pins this repository to a commit of `master` (Renovate moves the pin); after the pin has moved, in its `esphome/`:
+  * `mise run esphome:update fully-jarvis` builds it and flashes it over the air, after checking that the device at its `use_address` really is `fully-jarvis` (see its `docs/ESPHome.md`)
+  * over USB instead: `uv run --locked esphome run fully-jarvis.yaml --device /dev/cu.usbserial-<...>`, pressing the board's `BOOT` button briefly when the upload starts
+* Don't flash the release binaries of this repository's CI onto the desk: they are the generic `stock.yaml` / `debug.yaml` images, without this desk's pinout, WiFi and authenticated OTA
 
 ## Upstream
 
